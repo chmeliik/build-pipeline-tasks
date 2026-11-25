@@ -11,6 +11,21 @@ If that's not something you ever plan to do, consider removing this section.
 
 *Nothing yet.*
 
+## 0.5.0
+
+### Changed
+
+- The task runs the Konflux Build CLI instead of the Python `source_build.py`.
+  Finding the base image moved into the same step, so the separate
+  `get-base-images` step is gone and the task has a single step.
+
+The parameters, results and workspace are unchanged.
+
+### Removed
+
+- The task no longer writes `source_build_result.json` to the workspace. Its
+  only reader was the `summary` task, which has been removed.
+
 ## 0.4.1
 
 ### Changed
