@@ -2,7 +2,7 @@ module github.com/konflux-ci/container-build-catalog/task-generator/remote
 
 go 1.26.4
 
-toolchain go1.26.6
+toolchain go1.27.5
 
 require (
 	github.com/tektoncd/pipeline v1.15.0
