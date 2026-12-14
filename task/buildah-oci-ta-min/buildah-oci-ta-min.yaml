@@ -453,9 +453,10 @@ spec:
               del(.docker.["registry.access.redhat.com"]) |
               del(.docker.["registry.redhat.io"]) |
               if (.docker == {}) then del(.docker) else . end
-            )' /etc/containers/policy.json
+            )' /usr/share/containers/policy.json
       )
       echo "Effective container policy:"
+      # Write to /etc/containers/, which takes precedence over /usr/share/containers/
       printf '%s\n' "$container_policy" | tee /etc/containers/policy.json
 
       # Setting new namespace to run buildah - 2^32-2
