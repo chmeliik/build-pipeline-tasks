@@ -16,6 +16,11 @@ If that's not something you ever plan to do, consider removing this section.
 
 *Nothing yet.*
 
+## 0.13.0
+
+<!-- Hermeto brings a new [uv] package manager backend -> warrants a minor version bump. -->
+- Hermeto release - <https://github.com/hermetoproject/hermeto/releases/tag/0.66.0>
+
 ## 0.12.2
 
 ### Changed
