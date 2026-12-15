@@ -6,7 +6,7 @@ metadata:
     tekton.dev/pipelines.minVersion: 0.12.1
     tekton.dev/tags: image-build, konflux
   labels:
-    app.kubernetes.io/version: 0.12.2
+    app.kubernetes.io/version: 0.13.0
   name: prefetch-dependencies-oci-ta-min
 spec:
   description: Task that prefetches project dependencies for hermetic build.
@@ -166,7 +166,7 @@ spec:
       value: $(params.enable-package-registry-proxy)
     - name: PIP_INDEX_URL
       value: $(params.pip-index-url)
-    image: quay.io/konflux-ci/hermeto:0.65.1@sha256:ec67b5def27373dc30fe28a58cba42bf567f07c4fcdf534d217f26bd9463df79
+    image: quay.io/konflux-ci/hermeto:0.66.0@sha256:f3b589bbbfff61e633a6335b05a732d17e1f6bc5dca4f309f3a49c66bf90911e
     name: prefetch-dependencies
     script: |
       #!/bin/bash
