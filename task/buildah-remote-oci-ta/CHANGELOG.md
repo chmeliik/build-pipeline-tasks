@@ -11,6 +11,20 @@ If that's not something you ever plan to do, consider removing this section.
 
 *Nothing yet.*
 
+## 0.17.0
+
+### Changed
+
+- Updated konflux-build-cli from 1.0.1 to [1.2.0][kbc-1.2.0]. Notable changes:
+  - Base image updated from task-runner 3.3.0 to 4.1.0. Notable dependency updates:
+    - **`buildah` 1.45.0 => 1.46.1**
+    - `syft` 1.51.1 => 1.57.2
+  - The CLI now supports the `--rpm-signatures-output` flag,
+    which is unused as of now, but this unblocks further work on [ADR 72].
+
+[kbc-1.2.0]: https://github.com/konflux-ci/konflux-build-cli/blob/main/CHANGELOG.md#120---2026-12-10
+[ADR 72]: https://github.com/konflux-ci/architecture/blob/main/ADR/0072-rpm-signature-policy-via-conforma-on-the-image-sbom.md
+
 ## 0.16.3
 
 ### Changed

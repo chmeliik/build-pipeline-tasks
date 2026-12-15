@@ -7,7 +7,7 @@ metadata:
     tekton.dev/pipelines.minVersion: 0.12.1
     tekton.dev/tags: image-build, konflux
   labels:
-    app.kubernetes.io/version: 0.16.3
+    app.kubernetes.io/version: 0.17.0
     build.appstudio.redhat.com/build_type: docker
 spec:
   description: |-
@@ -424,7 +424,7 @@ spec:
           cpu: 200m
           memory: 256Mi
     - name: build
-      image: quay.io/konflux-ci/konflux-build-cli:1.0.1@sha256:2daf005ab54773c850a04fe6413107bcd88462d74d950cc05d7585e602ca94e9
+      image: quay.io/konflux-ci/konflux-build-cli:1.2.0@sha256:47dcd694da7b715a633bfc178a619890f1de69d53813d37ba19214cf2edb0d0a
       args:
         - --build-args
         - $(params.BUILD_ARGS[*])
@@ -503,7 +503,8 @@ spec:
         # Fixing group permission on /var/lib/containers
         chown root:root /var/lib/containers
 
-        sed -i 's/^\s*short-name-mode\s*=\s*.*/short-name-mode = "disabled"/' /etc/containers/registries.conf
+        mkdir -p /etc/containers/registries.conf.d
+        printf '%s\n' 'short-name-mode = "disabled"' >/etc/containers/registries.conf.d/99-short-name-mode.conf
 
         # Delete policy settings for Red Hat registries to disable signature verification.
         # TODO: don't do this?
@@ -512,9 +513,10 @@ spec:
                 del(.docker.["registry.access.redhat.com"]) |
                 del(.docker.["registry.redhat.io"]) |
                 if (.docker == {}) then del(.docker) else . end
-              )' /etc/containers/policy.json
+              )' /usr/share/containers/policy.json
         )
         echo "Effective container policy:"
+        # Write to /etc/containers/, which takes precedence over /usr/share/containers/
         printf '%s\n' "$container_policy" | tee /etc/containers/policy.json
 
         # Setting new namespace to run buildah - 2^32-2
