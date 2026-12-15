@@ -38,10 +38,11 @@ Source container build scenarios that test different source build related functi
 
 ### 4. `excluded` group
 
-Scenarios that are not included currently in the regular test runs. Blocked due to multi-platform-controller is not available in upstream konflux environment yet.
+Scenarios that are not included currently in the regular test runs.
 
-- `multiarch-oci` - Multi-architecture build with OCI media type
-- `multiarch-docker` - Multi-architecture build with Docker media type
+- `multiarch-oci` - Multi-architecture build with OCI media type. Blocked because multi-platform-controller is not available in the upstream Konflux environment yet.
+- `multiarch-docker` - Multi-architecture build with Docker media type. Blocked for the same reason.
+- `source-build-parent-image-from-registry-rh-io` - Source build of an image based on a `registry.redhat.io` image. Blocked because the e2e environment has no credentials for `registry.redhat.io`.
 
 ## Local Environment
 
@@ -88,16 +89,12 @@ export SCENARIO_GROUP="basic"
 ginkgo --v --label-filter="build-pipeline-e2e" ./tests/build/
 ```
 
-**Run all the basic and hermetic scenarios**:
+**Run all the basic, hermetic and source-build scenarios**:
 
 ```bash
 export SCENARIO_GROUP="all"
 ginkgo --v --label-filter="build-pipeline-e2e" ./tests/build/
 ```
-
-**Note**
-We are not including `source-build` related scenarios when setting `all`, since we already run them as part of `build-tasks-dockerfiles` repository [CI](https://github.com/konflux-ci/build-tasks-dockerfiles/blob/8892d0bbfd5caa01a91b69aac7ee8f457ae78271/integration-tests/tasks/e2e-test.yaml#L24) and to avoid rerunning them again here.
-Currently `source-build` scenarios are kept in `scenarios.go` to enable them when we move `source-build` task functionality fully to the container-build-catalog repository.
 
 ## Adding New Scenarios
 

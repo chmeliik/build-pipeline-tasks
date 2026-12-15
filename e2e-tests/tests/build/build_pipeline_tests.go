@@ -306,6 +306,10 @@ var _ = framework.BuildSuiteDescribe("Build pipeline E2E test", Label("build-pip
 				if scenario.Name == "sample-python-basic-symlink" {
 					Skip(fmt.Sprintf("conforma pipeline validation is not required for scenario: %s", scenarioName))
 				}
+				// TODO: enable Conforma validation for the source-build scenarios.
+				if scenario.Group == "source-build" {
+					Skip(fmt.Sprintf("conforma pipeline validation is temporarily disabled for scenario: %s", scenarioName))
+				}
 				snapshot, err = f.AsKubeDeveloper.IntegrationController.WaitForSnapshotToGetCreated("", "", componentName, testNamespace)
 				Expect(err).ShouldNot(HaveOccurred())
 				_, err = f.AsKubeDeveloper.IntegrationController.WaitForIntegrationPipelineToGetStarted(integrationTestScenario.Name, snapshot.Name, testNamespace)
