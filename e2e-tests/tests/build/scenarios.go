@@ -22,6 +22,7 @@ type TestScenarioSpec struct {
 	PipelineBundleName       constants.BuildPipelineType // Mandatory: Pipeline Bundle Type to be used during the test
 	EnableHermetic           bool                        // Optional: Only applicable for the hermetic scenarios
 	PrefetchInput            string                      // Optional: Only applicable for the hermetic scenarios
+	EnableSourceBuild        bool                        // Optional: Only applicable for the source-build scenarios
 	CheckAdditionalTags      bool                        // Optional: Only applicable for the additional tags test scenario
 	ManifestMediaType        string                      // Mandatory: to verify the resulting image's media type
 	OverrideMediaType        string                      // Optional: Only for the media type override verification scenarios
@@ -303,6 +304,7 @@ var TestScenarios = []TestScenarioSpec{
 		EnableHermetic:     false,
 		PrefetchInput:      "",
 		ManifestMediaType:  "docker",
+		EnableSourceBuild:  true,
 	},
 	{
 		Name:               "source-build-use-latest-parent-image",
@@ -316,10 +318,11 @@ var TestScenarios = []TestScenarioSpec{
 		EnableHermetic:     false,
 		PrefetchInput:      "",
 		ManifestMediaType:  "docker",
+		EnableSourceBuild:  true,
 	},
 	{
 		Name:               "source-build-parent-image-from-registry-rh-io",
-		Group:              "source-build",
+		Group:              "excluded", // TODO: move back to "source-build" once the e2e environment can pull from registry.redhat.io
 		RepoName:           "source-build-parent-image-from-registry-rh-io",
 		Host:               "github.com",
 		Revision:           "3f5dcac703a35dcb7b29312be72f86221d0f10ee",
@@ -329,6 +332,7 @@ var TestScenarios = []TestScenarioSpec{
 		EnableHermetic:     false,
 		PrefetchInput:      "",
 		ManifestMediaType:  "docker",
+		EnableSourceBuild:  true,
 	},
 	{
 		Name:               "source-build-base-on-konflux-image",
@@ -342,6 +346,7 @@ var TestScenarios = []TestScenarioSpec{
 		EnableHermetic:     false,
 		PrefetchInput:      "",
 		ManifestMediaType:  "docker",
+		EnableSourceBuild:  true,
 	},
 }
 
@@ -376,9 +381,9 @@ func GetScenarioEntries() []TableEntry {
 			GinkgoWriter.Printf("Running scenarios from SCENARIO_LIST: %s\n", scenarioList)
 		}
 	case "all":
-		GinkgoWriter.Printf("Running basic and hermetic scenarios\n")
+		GinkgoWriter.Printf("Running basic, hermetic and source-build scenarios\n")
 		for _, testScenario := range TestScenarios {
-			if testScenario.Group == "basic" || testScenario.Group == "hermetic" {
+			if testScenario.Group == "basic" || testScenario.Group == "hermetic" || testScenario.Group == "source-build" {
 				entries = append(entries, Entry("", testScenario.Name))
 			}
 		}

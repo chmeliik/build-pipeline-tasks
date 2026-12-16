@@ -65,6 +65,13 @@ func CreateComponent(f *framework.Framework, scenarioName, testNamespace, compon
 			return nil, fmt.Errorf("failed to enable hermetic build in the pipeline bundle with: %v", err)
 		}
 	}
+	if scenario.EnableSourceBuild {
+		// Update the build pipeline bundle with param build-source-image=true
+		customBuildBundle, err = enableSourceBuildInPipelineBundle(customBuildBundle, pipelineBundleName)
+		if err != nil {
+			return nil, fmt.Errorf("failed to enable source build in the pipeline bundle with: %v", err)
+		}
+	}
 	if scenario.OverrideMediaType != "" {
 		// Update the pipeline bundle with updating BUILDAH_FORMAT value
 		customBuildBundle, err = enableDockerMediaTypeInPipelineBundle(customBuildBundle, pipelineBundleName, scenario.OverrideMediaType)
@@ -248,6 +255,48 @@ func enableHermeticBuildInPipelineBundle(customDockerBuildBundle string, pipelin
 		if dockerPipelineObject.PipelineSpec().Params[i].Name == "prefetch-input" {
 			dockerPipelineObject.PipelineSpec().Params[i].Default.StringVal = prefetchInput
 		}
+	}
+	if newPipelineYaml, err = yaml.Marshal(dockerPipelineObject); err != nil {
+		return "", fmt.Errorf("error when marshalling a new pipeline to YAML: %v", err)
+	}
+
+	tag := fmt.Sprintf("%d-%s", time.Now().Unix(), util.GenerateRandomString(4))
+	quayOrg := utils.GetEnv(constants.QUAY_E2E_ORGANIZATION_ENV, constants.DefaultQuayOrg)
+	newDockerBuildPipelineImg := strings.ReplaceAll(constants.DefaultImagePushRepo, constants.DefaultQuayOrg, quayOrg)
+	var newDockerBuildPipeline, _ = name.ParseReference(fmt.Sprintf("%s:pipeline-bundle-%s", newDockerBuildPipelineImg, tag))
+	// Build and Push the tekton bundle
+	if authenticator, err = utils.GetAuthenticatorForImageRef(newDockerBuildPipeline, os.Getenv("QUAY_TOKEN")); err != nil {
+		return "", fmt.Errorf("error when getting authenticator: %v", err)
+	}
+	authOption := remoteimg.WithAuth(authenticator)
+	if err = tekton.BuildAndPushTektonBundle(newPipelineYaml, newDockerBuildPipeline, authOption); err != nil {
+		return "", fmt.Errorf("error when building/pushing a tekton pipeline bundle: %v", err)
+	}
+	return newDockerBuildPipeline.String(), nil
+}
+
+// this function takes a bundle as input and creates a bundle with param build-source-image=true
+// and then push the bundle to quay using format: quay.io/<QUAY_E2E_ORGANIZATION>/test-images:<generated_tag>
+func enableSourceBuildInPipelineBundle(customDockerBuildBundle string, pipelineBundleName constants.BuildPipelineType) (string, error) {
+	var tektonObj runtime.Object
+	var err error
+	var newPipelineYaml []byte
+	var authenticator authn.Authenticator
+	// Extract docker-build pipeline as tekton object from the bundle
+	if tektonObj, err = tekton.ExtractTektonObjectFromBundle(customDockerBuildBundle, "pipeline", pipelineBundleName); err != nil {
+		return "", fmt.Errorf("failed to extract the Tekton Pipeline from bundle: %+v", err)
+	}
+	dockerPipelineObject := tektonObj.(*tektonpipeline.Pipeline)
+	// Update build-source-image param value to true
+	found := false
+	for i := range dockerPipelineObject.PipelineSpec().Params {
+		if dockerPipelineObject.PipelineSpec().Params[i].Name == "build-source-image" {
+			dockerPipelineObject.PipelineSpec().Params[i].Default.StringVal = "true"
+			found = true
+		}
+	}
+	if !found {
+		return "", fmt.Errorf("pipeline %s has no build-source-image param", pipelineBundleName)
 	}
 	if newPipelineYaml, err = yaml.Marshal(dockerPipelineObject); err != nil {
 		return "", fmt.Errorf("error when marshalling a new pipeline to YAML: %v", err)

@@ -209,13 +209,13 @@ spec:
         }
 
         # Determine the scenario group based on the changed tasks.
-        # Prints "all" if any prefetch-dependencies* or buildah* task changed, otherwise prints "basic".
+        # Prints "all" if any prefetch-dependencies*, buildah* or source-build* task changed, otherwise prints "basic".
         determine_scenario_group() {
           local changed_tasks="$1"
           local task
           while IFS= read -r task; do
             [[ -z "$task" ]] && continue
-            if [[ "$task" == prefetch-dependencies* || "$task" == buildah* ]]; then
+            if [[ "$task" == prefetch-dependencies* || "$task" == buildah* || "$task" == source-build* ]]; then
               echo "all"
               return 0
             fi
